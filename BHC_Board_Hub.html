@@ -7,50 +7,42 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Georgia, serif; background: #F7F5F0; min-height: 100vh; }
-
-  /* Header */
   .header { background: #1B4332; padding: 24px 24px 0; }
   .header-inner { max-width: 860px; margin: 0 auto; }
   .header-eyebrow { color: #B7E4C7; font-size: 12px; letter-spacing: 0.1em; font-family: sans-serif; text-transform: uppercase; margin-bottom: 4px; }
   .header h1 { color: #fff; font-size: 24px; font-weight: normal; margin-bottom: 20px; }
-  .tabs { display: flex; gap: 4px; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
   .tab { padding: 10px 16px; border: none; cursor: pointer; border-radius: 6px 6px 0 0; background: transparent; color: #B7E4C7; font-family: sans-serif; font-size: 13px; display: flex; align-items: center; gap: 8px; }
   .tab.active { background: #F7F5F0; color: #1B4332; font-weight: 600; }
   .tab-badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 600; background: #2D6A4F; color: #D8F3DC; }
   .tab.active .tab-badge { background: #1B4332; color: #D8F3DC; }
-
-  /* Main */
   .main { max-width: 860px; margin: 0 auto; padding: 24px; }
-
-  /* Filters */
+  .loading { text-align: center; padding: 40px; font-family: sans-serif; font-size: 14px; color: #6B7280; }
+  .error-banner { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-family: sans-serif; font-size: 13px; color: #991B1B; display: none; }
+  .sync-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .sync-status { font-family: sans-serif; font-size: 12px; color: #6B7280; }
+  .btn-refresh { background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 6px; padding: 6px 12px; font-family: sans-serif; font-size: 12px; cursor: pointer; color: #374151; }
+  .btn-refresh:hover { background: #E5E7EB; }
   .filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
-  .filters input, .filters select {
-    padding: 8px 12px; border-radius: 6px; border: 1px solid #D1D5DB;
-    font-family: sans-serif; font-size: 13px; background: #fff;
-  }
+  .filters input, .filters select { padding: 8px 12px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; background: #fff; }
   .filters input { flex: 1; min-width: 160px; }
   .btn-add { background: #2D6A4F; color: #fff; border: none; border-radius: 6px; padding: 8px 16px; font-family: sans-serif; font-size: 13px; cursor: pointer; font-weight: 600; white-space: nowrap; }
   .btn-add:hover { background: #1B4332; }
-
-  /* Add form */
   .add-form { background: #fff; border: 1px solid #D8F3DC; border-radius: 8px; padding: 16px; margin-bottom: 16px; display: none; }
   .add-form.visible { display: block; }
   .add-form h3 { font-family: sans-serif; font-size: 13px; font-weight: 600; color: #1B4332; margin-bottom: 12px; }
-  .add-form input, .add-form textarea { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; margin-bottom: 8px; }
-  .add-form textarea { resize: vertical; min-height: 60px; }
+  .add-form input { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; margin-bottom: 8px; }
   .form-row { display: flex; gap: 8px; }
   .form-row input { flex: 1; }
   .btn-save { background: #2D6A4F; color: #fff; border: none; border-radius: 6px; padding: 8px 16px; font-family: sans-serif; font-size: 13px; cursor: pointer; font-weight: 600; margin-right: 8px; }
   .btn-cancel { background: #F3F4F6; color: #374151; border: none; border-radius: 6px; padding: 8px 16px; font-family: sans-serif; font-size: 13px; cursor: pointer; }
-
-  /* Action cards */
   .card-list { display: flex; flex-direction: column; gap: 8px; }
   .card { background: #fff; border-radius: 8px; border: 1px solid #E5E7EB; overflow: hidden; }
   .card-header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; }
   .card-num { color: #9CA3AF; font-family: sans-serif; font-size: 11px; min-width: 24px; padding-top: 2px; }
   .card-body { flex: 1; min-width: 0; }
   .card-title { font-family: sans-serif; font-size: 14px; color: #111827; line-height: 1.4; }
-  .card-meta { display: flex; gap: 12px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
+  .card-meta { display: flex; gap: 12px; margin-top: 5px; flex-wrap: wrap; }
   .card-owner { font-family: sans-serif; font-size: 12px; color: #2D6A4F; font-weight: 600; }
   .card-due { font-family: sans-serif; font-size: 12px; color: #6B7280; }
   .badge { border-radius: 20px; padding: 3px 10px; font-family: sans-serif; font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -64,15 +56,10 @@
   .status-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .status-label { font-family: sans-serif; font-size: 12px; color: #6B7280; }
   .btn-status { border-radius: 20px; padding: 4px 12px; font-family: sans-serif; font-size: 12px; cursor: pointer; border: 1px solid #E5E7EB; background: #F3F4F6; color: #374151; }
-  .btn-status.active-complete, .btn-status.active-done { background: #D8F3DC; color: #1B4332; border-color: #1B4332; font-weight: 600; }
-  .btn-status.active-inprogress { background: #DBEAFE; color: #1E3A5F; border-color: #1E3A5F; font-weight: 600; }
-  .btn-status.active-ongoing { background: #EDE9FE; color: #3B0764; border-color: #3B0764; font-weight: 600; }
-  .btn-status.active-notstarted { background: #FEF9C3; color: #713F12; border-color: #713F12; font-weight: 600; }
-
-  /* Questions */
+  .btn-status.active { font-weight: 600; }
   .section-label { font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7280; margin-bottom: 10px; }
-  .q-intro { font-family: sans-serif; font-size: 13px; color: #6B7280; margin-bottom: 16px; }
-  .q-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .q-intro { font-family: sans-serif; font-size: 13px; color: #6B7280; }
+  .q-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
   .q-card { background: #fff; border-radius: 8px; border: 1px solid #E5E7EB; overflow: hidden; margin-bottom: 8px; }
   .q-card.resolved { border-color: #BBF7D0; }
   .q-card-header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; }
@@ -86,14 +73,13 @@
   .q-detail.open { display: block; }
   .q-answer { font-family: sans-serif; font-size: 13px; color: #374151; margin-bottom: 10px; }
   .q-no-answer { font-family: sans-serif; font-size: 13px; color: #9CA3AF; font-style: italic; margin-bottom: 10px; }
-  .q-actions { display: flex; gap: 8px; }
+  .q-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-edit { background: #F3F4F6; color: #374151; border: none; border-radius: 6px; padding: 6px 14px; font-family: sans-serif; font-size: 13px; cursor: pointer; }
   .btn-resolve { border: none; border-radius: 6px; padding: 6px 14px; font-family: sans-serif; font-size: 13px; cursor: pointer; font-weight: 600; background: #D8F3DC; color: #1B4332; }
   .btn-resolve.reopen { background: #FEF9C3; color: #713F12; }
   .q-edit-area textarea { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; resize: vertical; min-height: 70px; margin-bottom: 8px; }
   .empty { text-align: center; padding: 40px; color: #6B7280; font-family: sans-serif; font-size: 14px; }
   .section-gap { margin-bottom: 24px; }
-
   @media (max-width: 600px) {
     .header { padding: 16px 16px 0; }
     .main { padding: 16px; }
@@ -111,19 +97,24 @@
     <h1>Board Operations Hub</h1>
     <div class="tabs">
       <button class="tab active" onclick="switchTab('actions')" id="tab-actions">
-        Action Tracker <span class="tab-badge" id="badge-actions">0/0 done</span>
+        Action Tracker <span class="tab-badge" id="badge-actions">loading…</span>
       </button>
       <button class="tab" onclick="switchTab('questions')" id="tab-questions">
-        Board Transitional Questions <span class="tab-badge" id="badge-questions">0 open</span>
+        Board Transitional Questions <span class="tab-badge" id="badge-questions">loading…</span>
       </button>
     </div>
   </div>
 </div>
 
 <div class="main">
+  <div class="error-banner" id="error-banner"></div>
 
   <!-- ACTION TRACKER -->
   <div id="panel-actions">
+    <div class="sync-bar">
+      <span class="sync-status" id="sync-status-actions">Loading from Google Sheet…</span>
+      <button class="btn-refresh" onclick="loadAll()">↻ Refresh</button>
+    </div>
     <div class="filters">
       <input type="text" id="search" placeholder="Search actions or owner…" oninput="renderActions()">
       <select id="filter-owner" onchange="renderActions()">
@@ -139,7 +130,6 @@
       </select>
       <button class="btn-add" onclick="toggleAddAction()">+ Add Item</button>
     </div>
-
     <div class="add-form" id="add-action-form">
       <h3>New Action Item</h3>
       <input type="text" id="new-item" placeholder="Action item *">
@@ -153,8 +143,7 @@
         <button class="btn-cancel" onclick="toggleAddAction()">Cancel</button>
       </div>
     </div>
-
-    <div class="card-list" id="action-list"></div>
+    <div class="card-list" id="action-list"><div class="loading">Loading action items…</div></div>
   </div>
 
   <!-- QUESTIONS -->
@@ -163,7 +152,6 @@
       <p class="q-intro">Post a question here instead of starting an email chain. Anyone can answer.</p>
       <button class="btn-add" onclick="toggleAddQuestion()">+ Ask a Question</button>
     </div>
-
     <div class="add-form" id="add-question-form">
       <h3>New Question</h3>
       <input type="text" id="new-question" placeholder="Your question *">
@@ -173,79 +161,73 @@
         <button class="btn-cancel" onclick="toggleAddQuestion()">Cancel</button>
       </div>
     </div>
-
-    <div id="open-questions"></div>
+    <div id="open-questions"><div class="loading">Loading questions…</div></div>
     <div id="resolved-questions"></div>
   </div>
-
 </div>
 
 <script>
-const actions = [
-  { id: 1, item: "Complete applicant intake and submission landing page", owner: "Keisha / Jenny", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 3, item: "Contact Lucy (former board president) for ED transition advice and historical context", owner: "Kerry", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 4, item: "Schedule informational interview with candidate Rosemary Do", owner: "Kerry", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 5, item: "Discuss Laura Ash transitional assistance / network access (few hrs/week)", owner: "Jenny", date: "Jul 8, 2026", due: "", status: "Complete", notes: "Wait to see how process goes in first month then revisit" },
-  { id: 6, item: "Serve as initial resume reviewers for ED applications", owner: "Keisha / Jenny / Julie / Kerry", date: "Jul 8, 2026", due: "", status: "Ongoing", notes: "" },
-  { id: 8, item: "Post job description on Indeed and LinkedIn Jobs (paid)", owner: "TBD", date: "Jul 8, 2026", due: "Jul 15, 2026", status: "In Progress", notes: "Budget: $300 for Indeed" },
-  { id: 9, item: "Post job description on Instagram, BHC newsletter, and email communications", owner: "TBD", date: "Jul 8, 2026", due: "Jul 15, 2026", status: "In Progress", notes: "Drafts of newsletter, social posts and posting sites under review, sent by Jenny, located in Board Drive in ED docs folder" },
-  { id: 10, item: "Send departure announcement to students and community", owner: "Ashley", date: "Jul 8, 2026", due: "Jul 13, 2026", status: "In Progress", notes: "Shifted from July 6" },
-  { id: 11, item: "Circulate draft student communication to board for review prior to distribution", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "Done", notes: "Ashley emailed" },
-  { id: 12, item: "Delegate to Kate (staff) gathering of operational/institutional information", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 14, item: "Close books and provide revenue numbers and enrollment figures to board", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "Done", notes: "$154,000 cash on hand. Foundations: 11 (room for 22). Therapeutics: 10 (anticipate 14). Village Year 1: 10 (room for 17), Year 2: 6. Online launches January. Upcoming open house." },
-  { id: 15, item: "990 IRS filing", owner: "Ashley", date: "Jul 8, 2026", due: "Nov 2026 — ASAP", status: "In Progress", notes: "Track down a few receipts, work with bookkeepers, work with Daryl if needed" },
-  { id: 16, item: "Financials to board", owner: "Ashley", date: "Jul 8, 2026", due: "ASAP", status: "In Progress", notes: "Meeting with Daryl July 8 to go over numbers" },
-  { id: 18, item: "Establish board email for Google Drive and important documents", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "Not Started", notes: "" },
-  { id: 24, item: "Send board draft departure message", owner: "Ashley", date: "Jul 8, 2026", due: "Jul 10, 2026", status: "In Progress", notes: "Announcement effective Sept 15" },
-  { id: 25, item: "Email Shirelle & Lisa re: Jul 22 12:30–1:30 forum; then send invite", owner: "Ashley", date: "Jul 8, 2026", due: "Jul 13, 2026", status: "In Progress", notes: "Teacher/staff forum at the center" },
-  { id: 26, item: "Email Marge re: 990 timeline; send draft for board approval", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "Filing ~$1,200, due Nov 15" },
-  { id: 27, item: "Grant board access to employee files (BHC board email) and Notion", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 28, item: "Schedule info interview with Rosemary", owner: "Julie / Kerry", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 29, item: "Schedule intro call with Lucy (former board president)", owner: "Kerry", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 30, item: "Email Ashley FAQ highlights for Stage 1 and 2 interviews", owner: "Jenny", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 31, item: "Email Megan Johnson: send JD and comms; request LinkedIn/Indeed posts", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "Megan is BHC student and tech recruiter; pro-bono LinkedIn Recruiter support" },
-  { id: 32, item: "Email Kate re: Instagram post; schedule after Jul 13", owner: "Jenny", date: "Jul 8, 2026", due: "Jul 13, 2026", status: "In Progress", notes: "" },
-  { id: 33, item: "Email Hillary (grant director) re: fund eligibility for Community Health Day", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "Grant decision expected Jul 22; may focus on Afro-Brazilian culture" },
-  { id: 34, item: "Start grant committee meetings with Francisca", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "Community Health Day rescheduled to Aug 30" },
-  { id: 35, item: "Email Traditional Medicinals re: Community Health Day donations", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 36, item: "Email Karen to connect with Francisca re: Community Health Day support", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 37, item: "Send board invite for Jul 22 3pm meeting", owner: "Keisha", date: "Jul 8, 2026", due: "Jul 22, 2026", status: "In Progress", notes: "" },
-  { id: 38, item: "Invite Mercy to Mechanics Bank meeting on Jul 16 11am", owner: "Ashley", date: "Jul 8, 2026", due: "Jul 16, 2026", status: "In Progress", notes: "Bank account signer update; Keisha gains signing authority, Jenny gets view-only access" },
-  { id: 39, item: "Create a board email address", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 40, item: "Share D&O Insurance documentation with board", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 41, item: "Provide Notion with key passwords the board needs", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 42, item: "Share financials with board", owner: "Ashley", date: "Jul 8, 2026", due: "", status: "In Progress", notes: "" },
-  { id: 43, item: "File 990 with help from bookkeepers", owner: "Ashley", date: "Jul 8, 2026", due: "Nov 15, 2026", status: "In Progress", notes: "Filing ~$1,200" },
-  { id: 44, item: "Approve final financial numbers", owner: "Board", date: "Jul 8, 2026", due: "", status: "Not Started", notes: "Required before 990 filing" },
-];
+// ── CONFIGURATION — paste your Apps Script URL here after setup ──
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzk0bvgkYL0FrUNZ24wz5FBQMJWmZtqwy_eG_6c0aGmCqP_CzwyRR-dz8jsVmd7X_o/exec';
 
-const questions = [
-  { id: 1, question: "Do we have D&O Insurance? Where is it filed?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Ashley to share documentation with board", resolved: false },
-  { id: 2, question: "Do we have a board email address set up?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Ashley to create — see Action Item tracker", resolved: false },
-  { id: 3, question: "What is the status of the 990 filing?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Filing ~$1,200, extended to Nov 15; Ashley coordinating with bookkeepers", resolved: false },
-  { id: 4, question: "What are our current cash reserves?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "$154,303 on hand as of last meeting", resolved: true },
-  { id: 5, question: "Has Ashley's departure been announced to students?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Shifted to July 13 — Ashley to send", resolved: false },
-  { id: 6, question: "When is the Community Health Day?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Rescheduled to August 30, 2026", resolved: true },
-  { id: 7, question: "Who has access to employee files and financials?", askedBy: "Board", dateAsked: "Jul 8, 2026", answer: "Ashley granting board access via BHC board email and Notion", resolved: false },
-];
-
+let actions = [];
+let questions = [];
 let expandedAction = null;
 let expandedQuestion = null;
 
-function statusKey(s) {
-  return s.toLowerCase().replace(/\s+/g, '');
+// ── DATA LOADING ──────────────────────────────────────────────────
+async function loadAll() {
+  showError('');
+  document.getElementById('sync-status-actions').textContent = 'Refreshing…';
+  try {
+    await Promise.all([loadActions(), loadQuestions()]);
+    const now = new Date().toLocaleTimeString();
+    document.getElementById('sync-status-actions').textContent = 'Last updated: ' + now;
+  } catch(e) {
+    showError('Could not connect to Google Sheet. Check your script URL or try refreshing.');
+    document.getElementById('sync-status-actions').textContent = 'Connection error';
+  }
 }
 
-function badgeClass(s) {
-  return 'badge badge-' + statusKey(s);
+async function loadActions() {
+  const res = await fetch(SCRIPT_URL + '?action=getActions');
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  actions = data;
+  populateOwners();
+  renderActions();
+  updateBadges();
 }
 
+async function loadQuestions() {
+  const res = await fetch(SCRIPT_URL + '?action=getQuestions');
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  questions = data;
+  renderQuestions();
+  updateBadges();
+}
+
+async function post(body) {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-banner');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────────
 function switchTab(tab) {
   document.getElementById('panel-actions').style.display = tab === 'actions' ? '' : 'none';
   document.getElementById('panel-questions').style.display = tab === 'questions' ? '' : 'none';
   document.getElementById('tab-actions').className = 'tab' + (tab === 'actions' ? ' active' : '');
   document.getElementById('tab-questions').className = 'tab' + (tab === 'questions' ? ' active' : '');
-  updateBadges();
 }
 
 function updateBadges() {
@@ -255,25 +237,33 @@ function updateBadges() {
   document.getElementById('badge-questions').textContent = open + ' open';
 }
 
+function statusKey(s) { return (s || '').toLowerCase().replace(/\s+/g, ''); }
+
+function badgeClass(s) { return 'badge badge-' + statusKey(s); }
+
 function populateOwners() {
-  const owners = [...new Set(actions.flatMap(a => a.owner.split(' / ')))].sort();
   const sel = document.getElementById('filter-owner');
+  const current = sel.value;
+  sel.innerHTML = '<option value="All">All owners</option>';
+  const owners = [...new Set(actions.flatMap(a => (a.owner || '').split(' / ')))].sort();
   owners.forEach(o => {
     const opt = document.createElement('option');
     opt.value = o; opt.textContent = o;
     sel.appendChild(opt);
   });
+  sel.value = current || 'All';
 }
 
+// ── ACTIONS ───────────────────────────────────────────────────────
 function renderActions() {
-  const search = document.getElementById('search').value.toLowerCase();
+  const search = (document.getElementById('search').value || '').toLowerCase();
   const owner = document.getElementById('filter-owner').value;
   const status = document.getElementById('filter-status').value;
 
   const filtered = actions.filter(a => {
-    const ownerMatch = owner === 'All' || a.owner.includes(owner);
+    const ownerMatch = owner === 'All' || (a.owner || '').includes(owner);
     const statusMatch = status === 'All' || a.status === status;
-    const searchMatch = !search || a.item.toLowerCase().includes(search) || a.owner.toLowerCase().includes(search);
+    const searchMatch = !search || (a.item || '').toLowerCase().includes(search) || (a.owner || '').toLowerCase().includes(search);
     return ownerMatch && statusMatch && searchMatch;
   });
 
@@ -286,7 +276,7 @@ function renderActions() {
   list.innerHTML = filtered.map(a => {
     const isOpen = expandedAction === a.id;
     return `
-      <div class="card" id="card-${a.id}">
+      <div class="card">
         <div class="card-header" onclick="toggleAction(${a.id})">
           <span class="card-num">#${a.id}</span>
           <div class="card-body">
@@ -298,12 +288,14 @@ function renderActions() {
           </div>
           <span class="${badgeClass(a.status)}">${a.status}</span>
         </div>
-        <div class="card-detail ${isOpen ? 'open' : ''}" id="detail-${a.id}">
+        <div class="card-detail ${isOpen ? 'open' : ''}">
           ${a.notes ? `<div class="card-notes">📝 ${a.notes}</div>` : ''}
           <div class="status-row">
             <span class="status-label">Mark as:</span>
             ${['Not Started','In Progress','Ongoing','Complete'].map(s => `
-              <button class="btn-status ${a.status === s ? 'active-' + statusKey(s) : ''}" onclick="setStatus(${a.id}, '${s}')">${s}</button>
+              <button class="btn-status ${a.status === s ? 'active' : ''}"
+                style="${a.status === s ? getActiveStyle(s) : ''}"
+                onclick="setStatus(${a.id}, '${s}')">${s}</button>
             `).join('')}
           </div>
         </div>
@@ -311,40 +303,60 @@ function renderActions() {
   }).join('');
 }
 
+function getActiveStyle(s) {
+  const map = {
+    'Complete': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
+    'Done': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
+    'In Progress': 'background:#DBEAFE;color:#1E3A5F;border-color:#1E3A5F;font-weight:600',
+    'Ongoing': 'background:#EDE9FE;color:#3B0764;border-color:#3B0764;font-weight:600',
+    'Not Started': 'background:#FEF9C3;color:#713F12;border-color:#713F12;font-weight:600',
+  };
+  return map[s] || '';
+}
+
 function toggleAction(id) {
   expandedAction = expandedAction === id ? null : id;
   renderActions();
 }
 
-function setStatus(id, status) {
+async function setStatus(id, status) {
   const a = actions.find(x => x.id === id);
   if (a) a.status = status;
   updateBadges();
   renderActions();
+  try {
+    await post({ action: 'updateActionStatus', id, status });
+  } catch(e) {
+    showError('Could not save to Google Sheet. Please try again.');
+  }
 }
 
 function toggleAddAction() {
-  const f = document.getElementById('add-action-form');
-  f.classList.toggle('visible');
+  document.getElementById('add-action-form').classList.toggle('visible');
 }
 
-function saveAction() {
+async function saveAction() {
   const item = document.getElementById('new-item').value.trim();
   const owner = document.getElementById('new-owner').value.trim();
   const due = document.getElementById('new-due').value.trim();
   const notes = document.getElementById('new-notes').value.trim();
   if (!item || !owner) return alert('Please fill in the action item and owner.');
-  const maxId = Math.max(...actions.map(a => a.id));
-  actions.push({ id: maxId + 1, item, owner, date: 'Jul 12, 2026', due, status: 'Not Started', notes });
-  document.getElementById('new-item').value = '';
-  document.getElementById('new-owner').value = '';
-  document.getElementById('new-due').value = '';
-  document.getElementById('new-notes').value = '';
-  toggleAddAction();
-  updateBadges();
-  renderActions();
+  try {
+    const result = await post({ action: 'addAction', item, owner, due, notes });
+    if (result.success) {
+      document.getElementById('new-item').value = '';
+      document.getElementById('new-owner').value = '';
+      document.getElementById('new-due').value = '';
+      document.getElementById('new-notes').value = '';
+      toggleAddAction();
+      await loadActions();
+    }
+  } catch(e) {
+    showError('Could not save to Google Sheet. Please try again.');
+  }
 }
 
+// ── QUESTIONS ─────────────────────────────────────────────────────
 function renderQuestions() {
   const open = questions.filter(q => !q.resolved);
   const resolved = questions.filter(q => q.resolved);
@@ -366,7 +378,7 @@ function renderQuestionCard(q) {
   const isOpen = expandedQuestion === q.id;
   const preview = q.answer && !isOpen ? `<div class="q-preview">💬 ${q.answer.length > 80 ? q.answer.slice(0,80)+'…' : q.answer}</div>` : '';
   return `
-    <div class="q-card ${q.resolved ? 'resolved' : ''}" id="qcard-${q.id}">
+    <div class="q-card ${q.resolved ? 'resolved' : ''}">
       <div class="q-card-header" onclick="toggleQuestion(${q.id})">
         <span class="q-icon">${q.resolved ? '✅' : '❓'}</span>
         <div class="q-body">
@@ -376,18 +388,16 @@ function renderQuestionCard(q) {
         </div>
         <span class="q-chevron">${isOpen ? '▲' : '▼'}</span>
       </div>
-      <div class="q-detail ${isOpen ? 'open' : ''}" id="qdetail-${q.id}">
+      <div class="q-detail ${isOpen ? 'open' : ''}">
         <div id="qview-${q.id}">
-          ${q.answer
-            ? `<div class="q-answer">💬 ${q.answer}</div>`
-            : `<div class="q-no-answer">No answer yet.</div>`}
+          ${q.answer ? `<div class="q-answer">💬 ${q.answer}</div>` : `<div class="q-no-answer">No answer yet.</div>`}
           <div class="q-actions">
             <button class="btn-edit" onclick="editAnswer(${q.id})">${q.answer ? 'Edit answer' : 'Add answer'}</button>
             <button class="btn-resolve ${q.resolved ? 'reopen' : ''}" onclick="toggleResolved(${q.id})">${q.resolved ? 'Reopen' : 'Mark resolved'}</button>
           </div>
         </div>
         <div id="qedit-${q.id}" class="q-edit-area" style="display:none">
-          <textarea id="qtextarea-${q.id}">${q.answer}</textarea>
+          <textarea id="qtextarea-${q.id}">${q.answer || ''}</textarea>
           <div class="q-actions">
             <button class="btn-save" onclick="saveAnswer(${q.id})">Save</button>
             <button class="btn-cancel" onclick="cancelEdit(${q.id})">Cancel</button>
@@ -402,11 +412,16 @@ function toggleQuestion(id) {
   renderQuestions();
 }
 
-function toggleResolved(id) {
+async function toggleResolved(id) {
   const q = questions.find(x => x.id === id);
   if (q) q.resolved = !q.resolved;
   updateBadges();
   renderQuestions();
+  try {
+    await post({ action: 'toggleResolved', id, resolved: q.resolved });
+  } catch(e) {
+    showError('Could not save to Google Sheet. Please try again.');
+  }
 }
 
 function editAnswer(id) {
@@ -419,35 +434,42 @@ function cancelEdit(id) {
   document.getElementById('qedit-' + id).style.display = 'none';
 }
 
-function saveAnswer(id) {
+async function saveAnswer(id) {
+  const answer = document.getElementById('qtextarea-' + id).value;
   const q = questions.find(x => x.id === id);
-  if (q) q.answer = document.getElementById('qtextarea-' + id).value;
+  if (q) q.answer = answer;
   renderQuestions();
+  try {
+    await post({ action: 'updateAnswer', id, answer });
+  } catch(e) {
+    showError('Could not save to Google Sheet. Please try again.');
+  }
 }
 
 function toggleAddQuestion() {
-  const f = document.getElementById('add-question-form');
-  f.classList.toggle('visible');
+  document.getElementById('add-question-form').classList.toggle('visible');
 }
 
-function saveQuestion() {
+async function saveQuestion() {
   const question = document.getElementById('new-question').value.trim();
   const askedBy = document.getElementById('new-askedby').value.trim();
   if (!question || !askedBy) return alert('Please fill in your question and name.');
-  const maxId = Math.max(...questions.map(q => q.id));
-  questions.push({ id: maxId + 1, question, askedBy, dateAsked: 'Jul 12, 2026', answer: '', resolved: false });
-  document.getElementById('new-question').value = '';
-  document.getElementById('new-askedby').value = '';
-  toggleAddQuestion();
-  updateBadges();
-  renderQuestions();
+  try {
+    const result = await post({ action: 'addQuestion', question, askedBy });
+    if (result.success) {
+      document.getElementById('new-question').value = '';
+      document.getElementById('new-askedby').value = '';
+      toggleAddQuestion();
+      await loadQuestions();
+    }
+  } catch(e) {
+    showError('Could not save to Google Sheet. Please try again.');
+  }
 }
 
-// Init
-populateOwners();
-renderActions();
-renderQuestions();
-updateBadges();
+// ── INIT ──────────────────────────────────────────────────────────
+loadAll();
+setInterval(loadAll, 60000); // auto-refresh every 60 seconds
 </script>
 </body>
 </html>
