@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +23,6 @@
   .sync-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .sync-status { font-family: sans-serif; font-size: 12px; color: #6B7280; }
   .btn-refresh { background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 6px; padding: 6px 12px; font-family: sans-serif; font-size: 12px; cursor: pointer; color: #374151; }
-  .btn-refresh:hover { background: #E5E7EB; }
   .filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
   .filters input, .filters select { padding: 8px 12px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; background: #fff; }
   .filters input { flex: 1; min-width: 160px; }
@@ -52,11 +52,15 @@
   .badge-notstarted { background: #FEF9C3; color: #713F12; }
   .card-detail { border-top: 1px solid #F3F4F6; padding: 12px 16px 14px 52px; background: #FAFAFA; display: none; }
   .card-detail.open { display: block; }
-  .card-notes { font-family: sans-serif; font-size: 13px; color: #4B5563; margin-bottom: 12px; }
-  .status-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .notes-section { margin-bottom: 12px; }
+  .notes-label { font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #9CA3AF; margin-bottom: 4px; }
+  .notes-text { font-family: sans-serif; font-size: 13px; color: #4B5563; font-style: italic; }
+  .notes-empty { font-family: sans-serif; font-size: 13px; color: #9CA3AF; font-style: italic; }
+  .notes-edit-area textarea { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #D1D5DB; font-family: sans-serif; font-size: 13px; resize: vertical; min-height: 60px; margin-bottom: 6px; }
+  .btn-edit-notes { background: none; border: none; color: #2D6A4F; font-family: sans-serif; font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; margin-top: 4px; }
+  .status-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #E5E7EB; }
   .status-label { font-family: sans-serif; font-size: 12px; color: #6B7280; }
   .btn-status { border-radius: 20px; padding: 4px 12px; font-family: sans-serif; font-size: 12px; cursor: pointer; border: 1px solid #E5E7EB; background: #F3F4F6; color: #374151; }
-  .btn-status.active { font-weight: 600; }
   .section-label { font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6B7280; margin-bottom: 10px; }
   .q-intro { font-family: sans-serif; font-size: 13px; color: #6B7280; }
   .q-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
@@ -86,6 +90,7 @@
     .tab { font-size: 11px; padding: 8px 10px; }
     .filters { flex-direction: column; }
     .filters input, .filters select { width: 100%; }
+    .card-detail { padding-left: 16px; }
   }
 </style>
 </head>
@@ -167,15 +172,14 @@
 </div>
 
 <script>
-// ── CONFIGURATION — paste your Apps Script URL here after setup ──
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzk0bvgkYL0FrUNZ24wz5FBQMJWmZtqwy_eG_6c0aGmCqP_CzwyRR-dz8jsVmd7X_o/exec';
 
 let actions = [];
 let questions = [];
 let expandedAction = null;
 let expandedQuestion = null;
+let editingNotes = null;
 
-// ── DATA LOADING ──────────────────────────────────────────────────
 async function loadAll() {
   showError('');
   document.getElementById('sync-status-actions').textContent = 'Refreshing…';
@@ -184,7 +188,7 @@ async function loadAll() {
     const now = new Date().toLocaleTimeString();
     document.getElementById('sync-status-actions').textContent = 'Last updated: ' + now;
   } catch(e) {
-    showError('Could not connect to Google Sheet. Check your script URL or try refreshing.');
+    showError('Could not connect to Google Sheet. Try refreshing.');
     document.getElementById('sync-status-actions').textContent = 'Connection error';
   }
 }
@@ -209,10 +213,7 @@ async function loadQuestions() {
 }
 
 async function post(body) {
-  const res = await fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify(body)
-  });
+  const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(body) });
   return res.json();
 }
 
@@ -222,7 +223,6 @@ function showError(msg) {
   el.style.display = msg ? 'block' : 'none';
 }
 
-// ── UI HELPERS ────────────────────────────────────────────────────
 function switchTab(tab) {
   document.getElementById('panel-actions').style.display = tab === 'actions' ? '' : 'none';
   document.getElementById('panel-questions').style.display = tab === 'questions' ? '' : 'none';
@@ -238,8 +238,18 @@ function updateBadges() {
 }
 
 function statusKey(s) { return (s || '').toLowerCase().replace(/\s+/g, ''); }
-
 function badgeClass(s) { return 'badge badge-' + statusKey(s); }
+
+function getActiveStyle(s) {
+  const map = {
+    'Complete': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
+    'Done': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
+    'In Progress': 'background:#DBEAFE;color:#1E3A5F;border-color:#1E3A5F;font-weight:600',
+    'Ongoing': 'background:#EDE9FE;color:#3B0764;border-color:#3B0764;font-weight:600',
+    'Not Started': 'background:#FEF9C3;color:#713F12;border-color:#713F12;font-weight:600',
+  };
+  return map[s] || '';
+}
 
 function populateOwners() {
   const sel = document.getElementById('filter-owner');
@@ -254,7 +264,6 @@ function populateOwners() {
   sel.value = current || 'All';
 }
 
-// ── ACTIONS ───────────────────────────────────────────────────────
 function renderActions() {
   const search = (document.getElementById('search').value || '').toLowerCase();
   const owner = document.getElementById('filter-owner').value;
@@ -275,6 +284,21 @@ function renderActions() {
 
   list.innerHTML = filtered.map(a => {
     const isOpen = expandedAction === a.id;
+    const isEditingNotes = editingNotes === a.id;
+    const notesSection = isEditingNotes ? `
+      <div class="notes-edit-area">
+        <textarea id="notes-textarea-${a.id}">${a.notes || ''}</textarea>
+        <div>
+          <button class="btn-save" onclick="saveNotes(${a.id})">Save notes</button>
+          <button class="btn-cancel" onclick="cancelNotes()">Cancel</button>
+        </div>
+      </div>` : `
+      <div class="notes-label">📝 Notes</div>
+      ${a.notes
+        ? `<div class="notes-text">${a.notes}</div>`
+        : `<div class="notes-empty">No notes yet.</div>`}
+      <button class="btn-edit-notes" onclick="startEditNotes(${a.id})">${a.notes ? 'Edit notes' : 'Add notes'}</button>`;
+
     return `
       <div class="card">
         <div class="card-header" onclick="toggleAction(${a.id})">
@@ -289,11 +313,11 @@ function renderActions() {
           <span class="${badgeClass(a.status)}">${a.status}</span>
         </div>
         <div class="card-detail ${isOpen ? 'open' : ''}">
-          ${a.notes ? `<div class="card-notes">📝 ${a.notes}</div>` : ''}
+          <div class="notes-section">${notesSection}</div>
           <div class="status-row">
             <span class="status-label">Mark as:</span>
             ${['Not Started','In Progress','Ongoing','Complete'].map(s => `
-              <button class="btn-status ${a.status === s ? 'active' : ''}"
+              <button class="btn-status"
                 style="${a.status === s ? getActiveStyle(s) : ''}"
                 onclick="setStatus(${a.id}, '${s}')">${s}</button>
             `).join('')}
@@ -303,20 +327,38 @@ function renderActions() {
   }).join('');
 }
 
-function getActiveStyle(s) {
-  const map = {
-    'Complete': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
-    'Done': 'background:#D8F3DC;color:#1B4332;border-color:#1B4332;font-weight:600',
-    'In Progress': 'background:#DBEAFE;color:#1E3A5F;border-color:#1E3A5F;font-weight:600',
-    'Ongoing': 'background:#EDE9FE;color:#3B0764;border-color:#3B0764;font-weight:600',
-    'Not Started': 'background:#FEF9C3;color:#713F12;border-color:#713F12;font-weight:600',
-  };
-  return map[s] || '';
-}
-
 function toggleAction(id) {
+  if (editingNotes === id) return;
   expandedAction = expandedAction === id ? null : id;
   renderActions();
+}
+
+function startEditNotes(id) {
+  editingNotes = id;
+  expandedAction = id;
+  renderActions();
+  setTimeout(() => {
+    const ta = document.getElementById('notes-textarea-' + id);
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }, 50);
+}
+
+function cancelNotes() {
+  editingNotes = null;
+  renderActions();
+}
+
+async function saveNotes(id) {
+  const notes = document.getElementById('notes-textarea-' + id).value;
+  const a = actions.find(x => x.id === id);
+  if (a) a.notes = notes;
+  editingNotes = null;
+  renderActions();
+  try {
+    await post({ action: 'updateActionNotes', id, notes });
+  } catch(e) {
+    showError('Could not save notes to Google Sheet. Please try again.');
+  }
 }
 
 async function setStatus(id, status) {
@@ -327,7 +369,7 @@ async function setStatus(id, status) {
   try {
     await post({ action: 'updateActionStatus', id, status });
   } catch(e) {
-    showError('Could not save to Google Sheet. Please try again.');
+    showError('Could not save status. Please try again.');
   }
 }
 
@@ -356,17 +398,14 @@ async function saveAction() {
   }
 }
 
-// ── QUESTIONS ─────────────────────────────────────────────────────
 function renderQuestions() {
   const open = questions.filter(q => !q.resolved);
   const resolved = questions.filter(q => q.resolved);
-
   document.getElementById('open-questions').innerHTML = open.length === 0 ? '' : `
     <div class="section-gap">
       <div class="section-label">Open Questions</div>
       ${open.map(q => renderQuestionCard(q)).join('')}
     </div>`;
-
   document.getElementById('resolved-questions').innerHTML = resolved.length === 0 ? '' : `
     <div>
       <div class="section-label">Resolved</div>
@@ -420,7 +459,7 @@ async function toggleResolved(id) {
   try {
     await post({ action: 'toggleResolved', id, resolved: q.resolved });
   } catch(e) {
-    showError('Could not save to Google Sheet. Please try again.');
+    showError('Could not save. Please try again.');
   }
 }
 
@@ -442,7 +481,7 @@ async function saveAnswer(id) {
   try {
     await post({ action: 'updateAnswer', id, answer });
   } catch(e) {
-    showError('Could not save to Google Sheet. Please try again.');
+    showError('Could not save. Please try again.');
   }
 }
 
@@ -463,13 +502,12 @@ async function saveQuestion() {
       await loadQuestions();
     }
   } catch(e) {
-    showError('Could not save to Google Sheet. Please try again.');
+    showError('Could not save. Please try again.');
   }
 }
 
-// ── INIT ──────────────────────────────────────────────────────────
 loadAll();
-setInterval(loadAll, 60000); // auto-refresh every 60 seconds
+setInterval(loadAll, 60000);
 </script>
 </body>
 </html>
